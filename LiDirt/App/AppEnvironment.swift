@@ -82,11 +82,13 @@ final class AppEnvironment: ObservableObject {
         self.localScanStore = LocalScanStore(paths: paths)
         self.projectStore = ProjectStore(paths: paths)
         self.authService = AuthService()
+        let client = APIClient(baseURL: apiBaseURL, tokenBox: tokenBox, useLocalStub: false)
+        self.uploadQueue = UploadQueue(paths: paths, uploadService: UploadService(client: client))
+        self.storeObservation = nil
+        // Subscribe only after every stored property is initialized.
         storeObservation = projectStore.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
         }
-        let client = APIClient(baseURL: apiBaseURL, tokenBox: tokenBox, useLocalStub: false)
-        self.uploadQueue = UploadQueue(paths: paths, uploadService: UploadService(client: client))
         // Scans RLS requires the parent project row to exist under this user.
         self.uploadQueue.ensureProject = { [weak self] projectId in
             guard let self, let project = self.projectStore.project(id: projectId) else { return }
