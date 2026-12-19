@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor
@@ -11,6 +12,9 @@ final class AppEnvironment: ObservableObject {
     /// When false (default), scan HUD hides the GPS/orientation box; open it from the location button or Settings.
     @Published var showScanGPSBanner: Bool
     @Published var cloudSyncMessage: String?
+    @Published var companyName: String
+    @Published var contractorName: String
+    @Published var defaultHourlyRate: Double?
 
     let projectStore: ProjectStore
     let authService: AuthService
@@ -19,9 +23,13 @@ final class AppEnvironment: ObservableObject {
     let tokenBox: TokenBox
 
     private let defaults: UserDefaults
+    private var storeObservation: AnyCancellable?
     private static let showScanGPSBannerKey = "showScanGPSBanner"
     private static let contourIntervalKey = "preferredContourIntervalInches"
     private static let contourSurfaceModeKey = "contourSurfaceMode"
+    private static let companyNameKey = "companyName"
+    private static let contractorNameKey = "contractorName"
+    private static let defaultHourlyRateKey = "defaultHourlyRate"
 
     init(
         apiBaseURL: URL = SupabaseConfig.projectURL,
@@ -59,6 +67,14 @@ final class AppEnvironment: ObservableObject {
         } else {
             self.showScanGPSBanner = false
         }
+        self.companyName = defaults.string(forKey: Self.companyNameKey) ?? ""
+        self.contractorName = defaults.string(forKey: Self.contractorNameKey) ?? ""
+        if defaults.object(forKey: Self.defaultHourlyRateKey) != nil {
+            let stored = defaults.double(forKey: Self.defaultHourlyRateKey)
+            self.defaultHourlyRate = stored > 0 ? stored : nil
+        } else {
+            self.defaultHourlyRate = nil
+        }
 
         let paths = FilePaths.shared
         let tokenBox = TokenBox(authToken)
@@ -66,6 +82,9 @@ final class AppEnvironment: ObservableObject {
         self.localScanStore = LocalScanStore(paths: paths)
         self.projectStore = ProjectStore(paths: paths)
         self.authService = AuthService()
+        storeObservation = projectStore.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
         let client = APIClient(baseURL: apiBaseURL, tokenBox: tokenBox, useLocalStub: false)
         self.uploadQueue = UploadQueue(paths: paths, uploadService: UploadService(client: client))
         // Scans RLS requires the parent project row to exist under this user.
@@ -88,6 +107,25 @@ final class AppEnvironment: ObservableObject {
     func saveShowScanGPSBanner(_ show: Bool) {
         showScanGPSBanner = show
         defaults.set(show, forKey: Self.showScanGPSBannerKey)
+    }
+
+    func saveCompanyName(_ name: String) {
+        companyName = name
+        defaults.set(name, forKey: Self.companyNameKey)
+    }
+
+    func saveContractorName(_ name: String) {
+        contractorName = name
+        defaults.set(name, forKey: Self.contractorNameKey)
+    }
+
+    func saveDefaultHourlyRate(_ rate: Double?) {
+        defaultHourlyRate = rate
+        if let rate {
+            defaults.set(rate, forKey: Self.defaultHourlyRateKey)
+        } else {
+            defaults.removeObject(forKey: Self.defaultHourlyRateKey)
+        }
     }
 
     func applyAuthToken(_ token: String?) {
