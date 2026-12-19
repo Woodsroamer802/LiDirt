@@ -30,7 +30,6 @@ struct OverviewView: View {
                 header
                 quickLinks
                 startScanCTA
-                InvoiceSectionView()
                 recentProjects
                 deviceStrip
             }
