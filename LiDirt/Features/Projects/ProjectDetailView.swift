@@ -18,6 +18,7 @@ struct ProjectDetailView: View {
     @State private var showSiteModel3D = false
     @State private var isSavingPackage = false
     @State private var packageHint: String?
+    @State private var showInvoice = false
 
     private var project: Project? {
         environment.projectStore.project(id: projectId)
@@ -157,6 +158,23 @@ struct ProjectDetailView: View {
                 UnsupportedDeviceView(onViewProjects: { showUnsupported = false })
             }
         }
+        .sheet(isPresented: $showInvoice) {
+            NavigationStack {
+                ScrollView {
+                    InvoiceSectionView(projectId: projectId)
+                        .environmentObject(environment)
+                        .padding(20)
+                }
+                .background(LiDirtColors.gunmetal.ignoresSafeArea())
+                .navigationTitle("Invoice")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showInvoice = false }
+                    }
+                }
+            }
+        }
         .alert("Delete this scan?", isPresented: $showDeleteConfirm) {
             Button("Cancel", role: .cancel) { pendingDelete = nil }
             Button("Delete", role: .destructive) {
@@ -218,17 +236,18 @@ struct ProjectDetailView: View {
                     }
                     .buttonStyle(LiDirtPrimaryButtonStyle(disabled: !DeviceCapability.canStartScan))
                     .disabled(!DeviceCapability.canStartScan)
+
+                    Button {
+                        showInvoice = true
+                    } label: {
+                        Label("Invoice", systemImage: "doc.text")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(LiDirtSecondaryButtonStyle())
                 }
                 .padding(.vertical, 4)
             }
             .listRowBackground(LiDirtColors.gunmetalElevated)
-
-            Section {
-                InvoiceSectionView(projectId: project.id)
-                    .environmentObject(environment)
-            }
-            .listRowBackground(LiDirtColors.gunmetal)
-            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
 
             Section {
                 if project.scanSummaries.isEmpty {
