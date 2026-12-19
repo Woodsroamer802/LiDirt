@@ -52,6 +52,12 @@ final class SiteMapViewModel: NSObject, ObservableObject {
     @Published var showContourMapViewer = false
     /// When true, hide Apple base tiles and show only the fused contour overlay on the Job Site map.
     @Published var fusedMapOnly = false
+    /// After the Job Site is saved, the contour map is a still paper-style view.
+    @Published var paperContourMode = false
+    /// First-time Job Site selection was cancelled with nothing saved.
+    @Published var shouldDismissAfterJobSiteCancel = false
+    private let hadJobSiteAtOpen: Bool
+    private var suppressJobSitePersist = false
     /// OpenStreetMap building outlines (shaded) on the Job Site / fused map.
     @Published var showBuildings = true
     @Published var buildingFootprints: [BuildingFootprint] = []
@@ -105,8 +111,10 @@ final class SiteMapViewModel: NSObject, ObservableObject {
         self.elevationService = elevationService
         self.buildingService = buildingService
         self.offlineStore = offlineStore
-        // After a scan is applied, Job Site map is the contour surface (not Apple tiles).
-        if heightmap != nil {
+        self.hadJobSiteAtOpen = jobSite?.isValid == true
+        self.paperContourMode = jobSite?.isValid == true
+        // Saved Job Sites open as a still contour map. First visit uses the live map to pick the area.
+        if jobSite?.isValid == true {
             self.fusedMapOnly = true
             self.showFusedSurfaceMap = true
         }
@@ -153,18 +161,30 @@ final class SiteMapViewModel: NSObject, ObservableObject {
         locationManager.startUpdatingLocation()
         refreshOfflineAvailability()
         refreshBuildingFootprints()
+        if paperContourMode {
+            fusedMapOnly = true
+            if lidarHeightmap == nil {
+                statusMessage = "Contour map"
+                startFoundationMapIfNeeded()
+            } else if orientation.latitude == nil {
+                statusMessage = "Scan has no GPS fix — Contour map needs Location to place LiDAR."
+                contourNote = GISDisclaimer.needScanGPS
+            } else {
+                startFuseIfNeeded()
+            }
+            return
+        }
         if lidarHeightmap == nil {
-            statusMessage = "Set a Job Site, then open Contour map for a sharp pad view."
+            statusMessage = "Select the Job Site area."
             startFoundationMapIfNeeded()
         } else if orientation.latitude == nil {
             statusMessage = "Scan has no GPS fix — Contour map needs Location to place LiDAR."
             contourNote = GISDisclaimer.needScanGPS
         } else {
-            // New / missing outline: center on the scan, then user adjusts size.
-            if jobSite?.isValid != true {
-                centerJobSiteOnScan()
-            }
             startFuseIfNeeded()
+        }
+        if jobSite?.isValid != true {
+            beginJobSiteCropEdit()
         }
     }
 
@@ -462,6 +482,9 @@ final class SiteMapViewModel: NSObject, ObservableObject {
 
     /// Enter photo-crop style editing on the map (drag / pinch / twist).
     func beginJobSiteCropEdit() {
+        guard !paperContourMode else { return }
+        suppressJobSitePersist = true
+        shouldDismissAfterJobSiteCancel = false
         if fusedMapOnly {
             fusedMapOnly = false
         }
@@ -502,17 +525,40 @@ final class SiteMapViewModel: NSObject, ObservableObject {
         guard isEditingJobSiteCrop else { return }
         isEditingJobSiteCrop = false
         if save, let jobSite, jobSite.isValid {
+            suppressJobSitePersist = false
             applyJobSite(jobSite)
             zoomToJobSite()
+            paperContourMode = true
+            fusedMapOnly = true
+            showFusedSurfaceMap = true
+            rebuildPaperContourMap()
         } else if let baseline = cropEditBaseline {
+            suppressJobSitePersist = true
             applyJobSite(baseline, announce: false)
+            suppressJobSitePersist = false
             syncOutlineDimensions(from: baseline)
             linkSquareSides = abs(baseline.widthFeet - baseline.lengthFeet) < 1.5
             region = baseline.region
             statusMessage = "Job Site crop cancelled"
+            if !hadJobSiteAtOpen {
+                shouldDismissAfterJobSiteCancel = true
+            }
+        } else {
+            suppressJobSitePersist = false
+            if !hadJobSiteAtOpen {
+                shouldDismissAfterJobSiteCancel = true
+            }
         }
         lockViewToJobSite = lockBeforeCropEdit
         cropEditBaseline = nil
+    }
+
+    private func rebuildPaperContourMap() {
+        if lidarHeightmap == nil {
+            startFoundationMapIfNeeded(force: true)
+        } else {
+            startFuseIfNeeded()
+        }
     }
 
     func updateOutlineWidthFeet(_ feet: Double) {
@@ -762,7 +808,9 @@ final class SiteMapViewModel: NSObject, ObservableObject {
 
     private func applyJobSite(_ bounds: JobSiteBounds?, announce: Bool = true) {
         jobSite = bounds
-        onJobSiteChange?(bounds)
+        if !suppressJobSitePersist {
+            onJobSiteChange?(bounds)
+        }
         if announce, let bounds {
             let rotationNote = abs(bounds.rotationDegrees.truncatingRemainder(dividingBy: 360)) < 0.5
                 ? ""

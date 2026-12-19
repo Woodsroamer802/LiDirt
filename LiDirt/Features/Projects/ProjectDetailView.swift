@@ -3,6 +3,7 @@ import SwiftUI
 struct ProjectDetailView: View {
     @EnvironmentObject private var environment: AppEnvironment
     let projectId: UUID
+    var selectJobSiteIfNeeded: Bool = false
 
     @State private var showScan = false
     @State private var showUnsupported = false
@@ -18,6 +19,8 @@ struct ProjectDetailView: View {
     @State private var showSiteModel3D = false
     @State private var isSavingPackage = false
     @State private var packageHint: String?
+    @State private var showInvoice = false
+    @State private var didPromptJobSiteSelection = false
 
     private var project: Project? {
         environment.projectStore.project(id: projectId)
@@ -35,6 +38,13 @@ struct ProjectDetailView: View {
         .background(LiDirtColors.gunmetal.ignoresSafeArea())
         .navigationTitle(project?.name ?? "Project")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            guard selectJobSiteIfNeeded, !didPromptJobSiteSelection else { return }
+            didPromptJobSiteSelection = true
+            if let project, project.jobSite?.isValid != true {
+                openContourMap(for: project)
+            }
+        }
         .fullScreenCover(isPresented: $showSiteMap) {
             NavigationStack {
                 SiteMapView(
@@ -157,6 +167,23 @@ struct ProjectDetailView: View {
                 UnsupportedDeviceView(onViewProjects: { showUnsupported = false })
             }
         }
+        .sheet(isPresented: $showInvoice) {
+            NavigationStack {
+                ScrollView {
+                    InvoiceSectionView(projectId: projectId)
+                        .environmentObject(environment)
+                        .padding(20)
+                }
+                .background(LiDirtColors.gunmetal.ignoresSafeArea())
+                .navigationTitle("Invoice")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showInvoice = false }
+                    }
+                }
+            }
+        }
         .alert("Delete this scan?", isPresented: $showDeleteConfirm) {
             Button("Cancel", role: .cancel) { pendingDelete = nil }
             Button("Delete", role: .destructive) {
@@ -175,6 +202,10 @@ struct ProjectDetailView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
+                    if let customer = project.customerName, !customer.isEmpty {
+                        Text(customer)
+                            .foregroundStyle(LiDirtColors.textPrimary)
+                    }
                     if let address = project.address, !address.isEmpty {
                         Text(address)
                             .foregroundStyle(LiDirtColors.textSecondary)
@@ -196,7 +227,7 @@ struct ProjectDetailView: View {
                     }
                     .buttonStyle(LiDirtSecondaryButtonStyle())
 
-                    Text("After a scan, Job Site opens the Contour surface. Use Overview → Live map for Apple Maps / GPS.")
+                    Text("Job Site is chosen once, then Contour map opens as a still map. Use Overview → Live map for Apple Maps / GPS.")
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
 
@@ -214,6 +245,14 @@ struct ProjectDetailView: View {
                     }
                     .buttonStyle(LiDirtPrimaryButtonStyle(disabled: !DeviceCapability.canStartScan))
                     .disabled(!DeviceCapability.canStartScan)
+
+                    Button {
+                        showInvoice = true
+                    } label: {
+                        Label("Invoice", systemImage: "doc.text")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(LiDirtSecondaryButtonStyle())
                 }
                 .padding(.vertical, 4)
             }
@@ -239,7 +278,7 @@ struct ProjectDetailView: View {
                                 }
                                 Text(scan.uploadStatus.rawValue)
                                     .font(LiDirtTypography.caption)
-                                Text("\(scan.passCount) passes")
+                                Text(scan.passCount == 1 ? "1 pass" : "\(scan.passCount) passes")
                                     .font(LiDirtTypography.mono)
                             }
                             .foregroundStyle(LiDirtColors.textMuted)

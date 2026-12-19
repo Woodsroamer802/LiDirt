@@ -31,7 +31,11 @@ final class ProjectStore: ObservableObject {
 
     @discardableResult
     func createProject(name: String, address: String? = nil) -> Project {
-        let project = Project(name: name, address: address)
+        createProject(Project(name: name, address: address))
+    }
+
+    @discardableResult
+    func createProject(_ project: Project) -> Project {
         projects.insert(project, at: 0)
         persist()
         return project

@@ -83,10 +83,14 @@ struct SiteMapView: View {
                 viewModel.onAppear()
             }
             .onDisappear { viewModel.onDisappear() }
+            .onChange(of: viewModel.shouldDismissAfterJobSiteCancel) { _, shouldDismiss in
+                if shouldDismiss { dismiss() }
+            }
     }
 
     private var siteMapTitle: String {
-        if viewModel.isEditingJobSiteCrop { return "Adjust Job Site" }
+        if viewModel.isEditingJobSiteCrop { return "Select Job Site" }
+        if viewModel.paperContourMode { return "Contour map" }
         if viewModel.fusedMapOnly { return "Job Site · Contour" }
         return "Job Site map"
     }
@@ -97,7 +101,7 @@ struct SiteMapView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if viewModel.isEditingJobSiteCrop {
                     cropEditChrome
-                } else {
+                } else if !viewModel.paperContourMode {
                     compactHeader
                 }
                 Spacer()
@@ -108,9 +112,25 @@ struct SiteMapView: View {
 
     @ViewBuilder
     private var mapBackground: some View {
-        if viewModel.fusedMapOnly, let image = viewModel.fusedMapImage {
-            ContourMapCanvas(image: image)
+        if viewModel.paperContourMode, let image = viewModel.fusedMapImage {
+            ContourMapCanvas(image: image, interactive: false)
                 .ignoresSafeArea(edges: .bottom)
+        } else if viewModel.paperContourMode {
+            ZStack {
+                LiDirtColors.gunmetal
+                VStack(spacing: 12) {
+                    ProgressView()
+                        .tint(LiDirtColors.constructionYellow)
+                    Text(viewModel.isBuildingFusedMap || viewModel.isFusing
+                         ? "Building contour map…"
+                         : (viewModel.statusMessage))
+                        .font(LiDirtTypography.caption)
+                        .foregroundStyle(LiDirtColors.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                }
+            }
+            .ignoresSafeArea(edges: .bottom)
         } else {
             SiteMapRepresentable(viewModel: viewModel)
                 .ignoresSafeArea(edges: .bottom)
@@ -128,50 +148,6 @@ struct SiteMapView: View {
                     .fontWeight(.semibold)
             }
         } else {
-            ToolbarItem(placement: .topBarLeading) {
-                Menu {
-                    Button {
-                        showOptions = true
-                    } label: {
-                        Label("Map options", systemImage: "slider.horizontal.3")
-                    }
-                    Button {
-                        viewModel.beginJobSiteCropEdit()
-                    } label: {
-                        Label("Adjust Job Site", systemImage: "crop.rotate")
-                    }
-                    Button {
-                        viewModel.openContourMapViewer()
-                    } label: {
-                        Label("Full-screen contour", systemImage: "square.3.layers.3d.down.right")
-                    }
-                    .disabled(!viewModel.canOpenContourMap || viewModel.isBuildingFusedMap)
-                    Button {
-                        viewModel.setFusedMapOnly(!viewModel.fusedMapOnly)
-                    } label: {
-                        Label(
-                            viewModel.fusedMapOnly ? "Show live map underlay" : "Contour map only",
-                            systemImage: viewModel.fusedMapOnly ? "map" : "map.fill"
-                        )
-                    }
-                    Button {
-                        showPrintSheet = true
-                    } label: {
-                        Label("Print", systemImage: "printer")
-                    }
-                    .disabled(!viewModel.canExportPrint)
-                    if viewModel.hasOfflinePackage {
-                        Button {
-                            viewModel.openOfflineJobSite()
-                        } label: {
-                            Label("Open offline map", systemImage: "arrow.down.circle")
-                        }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .foregroundStyle(LiDirtColors.constructionYellow)
-                }
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Done") { dismiss() }
             }
@@ -236,34 +212,6 @@ struct SiteMapView: View {
                     ProgressView()
                         .tint(LiDirtColors.constructionYellow)
                 }
-
-                Button {
-                    viewModel.openContourMapViewer()
-                } label: {
-                    Image(systemName: "square.3.layers.3d.down.right")
-                        .font(.title3)
-                        .foregroundStyle(LiDirtColors.constructionYellow)
-                }
-                .disabled(!viewModel.canOpenContourMap || viewModel.isBuildingFusedMap)
-                .accessibilityLabel("Contour map")
-
-                Button {
-                    viewModel.beginJobSiteCropEdit()
-                } label: {
-                    Image(systemName: "crop.rotate")
-                        .font(.title3)
-                        .foregroundStyle(LiDirtColors.constructionYellow)
-                }
-                .accessibilityLabel("Adjust Job Site")
-
-                Button {
-                    showOptions = true
-                } label: {
-                    Image(systemName: "chevron.down.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(LiDirtColors.constructionYellow)
-                }
-                .accessibilityLabel("Map options")
             }
             .padding(10)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
@@ -604,9 +552,10 @@ private struct PrintMapSheet: View {
     }
 }
 
-/// Pinch / pan canvas for the rendered contour map (no MapKit tiles).
+/// Still contour image. Optional pan / pinch is off for the paper-style Job Site view.
 private struct ContourMapCanvas: View {
     let image: UIImage
+    var interactive: Bool = true
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1
     @State private var offset: CGSize = .zero
@@ -618,8 +567,31 @@ private struct ContourMapCanvas: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
-                .scaleEffect(scale)
-                .offset(offset)
+                .scaleEffect(interactive ? scale : 1)
+                .offset(interactive ? offset : .zero)
+                .modifier(ContourMapCanvasGestures(
+                    interactive: interactive,
+                    scale: $scale,
+                    lastScale: $lastScale,
+                    offset: $offset,
+                    lastOffset: $lastOffset
+                ))
+                .padding(8)
+        }
+        .allowsHitTesting(interactive)
+    }
+}
+
+private struct ContourMapCanvasGestures: ViewModifier {
+    var interactive: Bool
+    @Binding var scale: CGFloat
+    @Binding var lastScale: CGFloat
+    @Binding var offset: CGSize
+    @Binding var lastOffset: CGSize
+
+    func body(content: Content) -> some View {
+        if interactive {
+            content
                 .gesture(
                     DragGesture()
                         .onChanged { value in
@@ -637,7 +609,8 @@ private struct ContourMapCanvas: View {
                         }
                         .onEnded { _ in lastScale = scale }
                 )
-                .padding(8)
+        } else {
+            content
         }
     }
 }

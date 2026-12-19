@@ -85,6 +85,13 @@
 		C33C33B01C01D01E01F03001 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33C33F01C01D01E01F03001 /* MainTabView.swift */; };
 		C33C33B01C01D01E01F03002 /* ModelsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33C33F01C01D01E01F03002 /* ModelsListView.swift */; };
 		D44D44B01C01D01E01F04001 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D44D44F01C01D01E01F04001 /* OverviewView.swift */; };
+		E61A11B01C01D01E01F05001 /* InvoiceCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05001 /* InvoiceCalculator.swift */; };
+		E61A11B01C01D01E01F05002 /* MaterialSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05002 /* MaterialSearchField.swift */; };
+		E61A11B01C01D01E01F05003 /* ProjectSetupDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05003 /* ProjectSetupDraft.swift */; };
+		E61A11B01C01D01E01F05004 /* ProjectSetupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05004 /* ProjectSetupSheet.swift */; };
+		E61A11B01C01D01E01F05005 /* InvoiceSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05005 /* InvoiceSectionView.swift */; };
+		E61A11B01C01D01E01F05006 /* InvoiceCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05006 /* InvoiceCalculatorTests.swift */; };
+		E61A11B01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -170,6 +177,13 @@
 		C33C33F01C01D01E01F03001 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		C33C33F01C01D01E01F03002 /* ModelsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsListView.swift; sourceTree = "<group>"; };
 		D44D44F01C01D01E01F04001 /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05001 /* InvoiceCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceCalculator.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05002 /* MaterialSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaterialSearchField.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05003 /* ProjectSetupDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectSetupDraft.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05004 /* ProjectSetupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectSetupSheet.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05005 /* InvoiceSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceSectionView.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05006 /* InvoiceCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceCalculatorTests.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAcknowledgmentView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -201,6 +215,11 @@
 				C33C33F01C01D01E01F03002 /* ModelsListView.swift */,
 				D44D44F01C01D01E01F04001 /* OverviewView.swift */,
 				B22B22F01C01D01E01F02005 /* PriceBookView.swift */,
+				E61A11F01C01D01E01F05001 /* InvoiceCalculator.swift */,
+				E61A11F01C01D01E01F05002 /* MaterialSearchField.swift */,
+				E61A11F01C01D01E01F05003 /* ProjectSetupDraft.swift */,
+				E61A11F01C01D01E01F05004 /* ProjectSetupSheet.swift */,
+				E61A11F01C01D01E01F05005 /* InvoiceSectionView.swift */,
 			);
 			path = Projects;
 			sourceTree = "<group>";
@@ -303,6 +322,7 @@
 				5DABCE14F4C94C2FBA160F17,
 				D12CEFD86B9547B2A75B750C,
 				EDE925D28CD74C22B4461711,
+				E61A11F01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -376,6 +396,7 @@
 				F60718293A4B5C6D7E8F901A /* FusedSiteMapRendererTests.swift */,
 				C3D4E5F6A7B8490BC2D3E4F5 /* DEMGroundSmootherTests.swift */,
 				E1F2A3B4C5D60B8E0F1A2B3C /* JobSiteBoundsTests.swift */,
+				E61A11F01C01D01E01F05006 /* InvoiceCalculatorTests.swift */,
 			);
 			path = LiDirtTests;
 			sourceTree = "<group>";
@@ -514,6 +535,7 @@
 				BD7D4970A52445A2A4540405 /* AppEnvironment.swift in Sources */,
 				AB479C02F3CF48698F8B9126 /* LiDirtApp.swift in Sources */,
 				F88B224529224D6AAEBFDE00 /* RootView.swift in Sources */,
+				E61A11B01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift in Sources */,
 				9A1E49096B734EAAA8044A87 /* Colors.swift in Sources */,
 				965D95E3EA4E45D284AC4A3E /* Typography.swift in Sources */,
 				C7E41A92B0D54F1A9E6C2F88 /* BrandMark.swift in Sources */,
@@ -576,6 +598,11 @@
 				C33C33B01C01D01E01F03001 /* MainTabView.swift in Sources */,
 				C33C33B01C01D01E01F03002 /* ModelsListView.swift in Sources */,
 				D44D44B01C01D01E01F04001 /* OverviewView.swift in Sources */,
+				E61A11B01C01D01E01F05001 /* InvoiceCalculator.swift in Sources */,
+				E61A11B01C01D01E01F05002 /* MaterialSearchField.swift in Sources */,
+				E61A11B01C01D01E01F05003 /* ProjectSetupDraft.swift in Sources */,
+				E61A11B01C01D01E01F05004 /* ProjectSetupSheet.swift in Sources */,
+				E61A11B01C01D01E01F05005 /* InvoiceSectionView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -596,6 +623,7 @@
 				F2A3B4C5D6E71C9F1A2B3C4D /* JobSiteBoundsTests.swift in Sources */,
 				A11A11B01C01D01E01F01007 /* ProposedGradeApplicatorTests.swift in Sources */,
 				B22B22B01C01D01E01F02003 /* MaterialsCalculatorTests.swift in Sources */,
+				E61A11B01C01D01E01F05006 /* InvoiceCalculatorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

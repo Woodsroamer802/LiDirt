@@ -4,13 +4,12 @@ import SwiftUI
 struct OverviewView: View {
     @EnvironmentObject private var environment: AppEnvironment
     @State private var showSettings = false
+    @State private var showNewProject = false
+    @State private var setupDraft = ProjectSetupDraft()
+    @State private var openedProjectId: UUID?
 
     private var projects: [Project] {
         environment.projectStore.projects.sorted { $0.updatedAt > $1.updatedAt }
-    }
-
-    private var totalScans: Int {
-        projects.reduce(0) { $0 + $1.scanSummaries.count }
     }
 
     private var greetingName: String {
@@ -19,6 +18,31 @@ struct OverviewView: View {
             return local.capitalized
         }
         return "there"
+    }
+
+    private var savedCompanyName: String {
+        environment.companyName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var savedContractorName: String {
+        environment.contractorName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var homeTitle: String {
+        if !savedCompanyName.isEmpty, !savedContractorName.isEmpty {
+            return "\(savedCompanyName), \(savedContractorName)"
+        }
+        return "Good \(dayPart), \(greetingName)."
+    }
+
+    private var totalScans: Int {
+        projects.reduce(0) { $0 + $1.scanSummaries.count }
+    }
+
+    private var packagedModelCount: Int {
+        projects.reduce(0) { partial, project in
+            partial + project.scanSummaries.filter { $0.localPackagePath != nil }.count
+        }
     }
 
     private var dateEyebrow: String {
@@ -31,7 +55,6 @@ struct OverviewView: View {
                 header
                 quickLinks
                 startScanCTA
-                metricGrid
                 recentProjects
                 deviceStrip
             }
@@ -80,6 +103,31 @@ struct OverviewView: View {
             SettingsView()
                 .environmentObject(environment)
         }
+        .sheet(isPresented: $showNewProject) {
+            ProjectSetupSheet(
+                draft: $setupDraft,
+                onCancel: {
+                    setupDraft = ProjectSetupDraft()
+                    showNewProject = false
+                },
+                onCreate: { project in
+                    let created = environment.projectStore.createProject(project)
+                    setupDraft = ProjectSetupDraft()
+                    showNewProject = false
+                    openedProjectId = created.id
+                    Task { await environment.pushProject(created) }
+                }
+            )
+            .environmentObject(environment)
+        }
+        .navigationDestination(isPresented: Binding(
+            get: { openedProjectId != nil },
+            set: { if !$0 { openedProjectId = nil } }
+        )) {
+            if let openedProjectId {
+                ProjectDetailView(projectId: openedProjectId, selectJobSiteIfNeeded: true)
+            }
+        }
         .task {
             await environment.syncFromCloud()
         }
@@ -91,7 +139,7 @@ struct OverviewView: View {
                 .font(LiDirtTypography.sectionEyebrow)
                 .tracking(1.4)
                 .foregroundStyle(LiDirtColors.textMuted)
-            Text("Good \(dayPart), \(greetingName).")
+            Text(homeTitle)
                 .font(LiDirtTypography.pageTitle)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text("Here’s what’s happening across your job sites.")
@@ -110,131 +158,81 @@ struct OverviewView: View {
     }
 
     private var quickLinks: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-            NavigationLink(value: WorkspaceRoute.projects) {
-                Label("Projects", systemImage: "folder.fill")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-
-            NavigationLink(value: WorkspaceRoute.models) {
-                Label("3D Models", systemImage: "cube.transparent")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-
-            NavigationLink(value: WorkspaceRoute.priceBook) {
-                Label("Price Book", systemImage: "dollarsign.circle")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-
-            NavigationLink(value: WorkspaceRoute.liveMap) {
-                Label("Live map", systemImage: "location.north.line")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-        }
-    }
-
-    private var startScanCTA: some View {
-        NavigationLink(value: WorkspaceRoute.projects) {
-            Label("Start new scan", systemImage: "viewfinder")
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(LiDirtPrimaryButtonStyle())
-    }
-
-    private var metricGrid: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
             NavigationLink(value: WorkspaceRoute.projects) {
-                metricCard(
-                    title: "Active projects",
-                    value: String(format: "%02d", projects.count),
-                    note: projects.isEmpty ? "Create your first site" : "\(min(projects.count, 2)) updated recently",
+                homeCard(
+                    title: "Projects",
+                    subtitle: projects.isEmpty
+                        ? "No projects yet"
+                        : "\(projects.count) \(projects.count == 1 ? "project" : "projects") · \(totalScans == 1 ? "1 scan" : "\(totalScans) scans")",
                     icon: "folder.fill"
                 )
             }
             .buttonStyle(.plain)
 
-            NavigationLink(value: WorkspaceRoute.projects) {
-                metricCard(
-                    title: "Scans on device",
-                    value: String(format: "%02d", totalScans),
-                    note: DeviceCapability.canStartScan ? "LiDAR ready" : "LiDAR required",
+            NavigationLink(value: WorkspaceRoute.models) {
+                homeCard(
+                    title: "3D Models",
+                    subtitle: packagedModelCount == 0
+                        ? "No models yet"
+                        : "\(packagedModelCount) ready",
                     icon: "cube.transparent"
                 )
             }
             .buttonStyle(.plain)
 
-            NavigationLink(value: WorkspaceRoute.models) {
-                metricCard(
-                    title: "3D models",
-                    value: String(format: "%02d", packagedModelCount),
-                    note: "Open proposed-grade editor",
-                    icon: "square.3.layers.3d.down.right"
-                )
-            }
-            .buttonStyle(.plain)
-
             NavigationLink(value: WorkspaceRoute.priceBook) {
-                metricCard(
+                homeCard(
                     title: "Price Book",
-                    value: String(format: "%02d", RegionalPriceCatalog.default.materials.count),
-                    note: "OH / PA / WV yard rates",
+                    subtitle: "\(RegionalPriceCatalog.default.materials.count) OH / PA / WV items",
                     icon: "dollarsign.circle"
                 )
             }
             .buttonStyle(.plain)
-        }
-    }
 
-    private var packagedModelCount: Int {
-        projects.reduce(0) { partial, project in
-            partial + project.scanSummaries.filter { $0.localPackagePath != nil }.count
-        }
-    }
-
-    private func metricCard(title: String, value: String, note: String, icon: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(LiDirtColors.constructionYellow)
-                    .frame(width: 32, height: 32)
-                    .background(LiDirtColors.gunmetalDeep, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                Spacer()
+            NavigationLink(value: WorkspaceRoute.liveMap) {
+                homeCard(
+                    title: "Live map",
+                    subtitle: DeviceCapability.canStartScan ? "GPS and street map" : "Street map only",
+                    icon: "location.north.line"
+                )
             }
-            Text(title.uppercased())
-                .font(LiDirtTypography.sectionLabel)
-                .tracking(1.2)
-                .foregroundStyle(LiDirtColors.textMuted)
-            Text(value)
-                .font(LiDirtTypography.metric)
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func homeCard(title: String, subtitle: String, icon: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(LiDirtColors.constructionYellow)
+                .frame(width: 28, height: 28)
+                .background(LiDirtColors.gunmetalDeep, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            Text(title)
+                .font(LiDirtTypography.headline)
                 .foregroundStyle(LiDirtColors.textPrimary)
-            Text(note)
+            Text(subtitle)
                 .font(LiDirtTypography.caption)
                 .foregroundStyle(LiDirtColors.textMuted)
                 .lineLimit(2)
         }
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(LiDirtColors.gunmetalElevated)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(LiDirtColors.hairline, lineWidth: 1)
-                )
+                .fill(LiDirtColors.cardSurface)
         )
+    }
+
+    private var startScanCTA: some View {
+        Button {
+            setupDraft = ProjectSetupDraft()
+            showNewProject = true
+        } label: {
+            Label("Start new scan", systemImage: "viewfinder")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(LiDirtPrimaryButtonStyle())
     }
 
     private var recentProjects: some View {
@@ -258,7 +256,7 @@ struct OverviewView: View {
             }
 
             if projects.isEmpty {
-                Text("No projects yet. Open Projects to create one, then start a scan.")
+                Text("No projects yet. Tap Start new scan to set up a job and capture.")
                     .font(LiDirtTypography.body)
                     .foregroundStyle(LiDirtColors.textMuted)
                     .padding(16)
@@ -281,7 +279,7 @@ struct OverviewView: View {
                                     .foregroundStyle(LiDirtColors.textPrimary)
                                 Text(project.address?.isEmpty == false
                                      ? project.address!
-                                     : "\(project.scanSummaries.count) scans · updated \(project.updatedAt.formatted(date: .abbreviated, time: .omitted))")
+                                     : "\(project.scanCountLabel) · updated \(project.updatedAt.formatted(date: .abbreviated, time: .omitted))")
                                     .font(LiDirtTypography.caption)
                                     .foregroundStyle(LiDirtColors.textMuted)
                                     .lineLimit(1)
