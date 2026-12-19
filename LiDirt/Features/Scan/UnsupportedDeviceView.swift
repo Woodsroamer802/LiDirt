@@ -25,7 +25,7 @@ struct UnsupportedDeviceView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Supported for capture")
-                        .font(LiDirtTypography.caption)
+                        .font(LiDirtTypography.formSection)
                         .foregroundStyle(LiDirtColors.textMuted)
                     Text("• iPhone Pro / Pro Max with LiDAR")
                     Text("• iPad Pro with LiDAR")

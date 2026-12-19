@@ -63,7 +63,7 @@ struct OverviewView: View {
                         Text("Dirt")
                             .foregroundStyle(LiDirtColors.constructionYellow)
                     }
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(LiDirtTypography.wordmark)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("LiDirt")
@@ -88,11 +88,11 @@ struct OverviewView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(dateEyebrow.uppercased())
-                .font(.system(size: 11, weight: .bold))
+                .font(LiDirtTypography.sectionEyebrow)
                 .tracking(1.4)
                 .foregroundStyle(LiDirtColors.textMuted)
             Text("Good \(dayPart), \(greetingName).")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(LiDirtTypography.pageTitle)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text("Here’s what’s happening across your job sites.")
                 .font(LiDirtTypography.body)
@@ -214,11 +214,11 @@ struct OverviewView: View {
                 Spacer()
             }
             Text(title.uppercased())
-                .font(.system(size: 10, weight: .bold))
+                .font(LiDirtTypography.sectionLabel)
                 .tracking(1.2)
                 .foregroundStyle(LiDirtColors.textMuted)
             Text(value)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(LiDirtTypography.metric)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text(note)
                 .font(LiDirtTypography.caption)
@@ -242,7 +242,7 @@ struct OverviewView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("YOUR WORKSPACE")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(LiDirtTypography.sectionLabel)
                         .tracking(1.4)
                         .foregroundStyle(LiDirtColors.textMuted)
                     Text("Recent projects")

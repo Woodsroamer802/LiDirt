@@ -224,7 +224,7 @@ struct ScanSessionView: View {
 
     private func countdownOverlay(_ n: Int) -> some View {
         Text("\(n)")
-            .font(.system(size: 120, weight: .black, design: .monospaced))
+            .font(LiDirtTypography.countdown)
             .monospacedDigit()
             .foregroundStyle(.black)
             .frame(minWidth: 148, minHeight: 148)

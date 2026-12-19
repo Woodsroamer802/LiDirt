@@ -129,7 +129,7 @@ struct ScanReviewView: View {
     private var scoreHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Quality score")
-                .font(LiDirtTypography.caption)
+                .font(LiDirtTypography.sectionLabel)
                 .foregroundStyle(LiDirtColors.textMuted)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text("\(metrics.qualityScore)")
@@ -155,7 +155,7 @@ struct ScanReviewView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Heightmap preview")
-                    .font(LiDirtTypography.headline)
+                    .font(LiDirtTypography.formSection)
                     .foregroundStyle(LiDirtColors.textPrimary)
                 Spacer()
                 if orientation.frameAlignedToNorth {
@@ -279,7 +279,7 @@ struct ScanReviewView: View {
     private var orientationSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Location & orientation")
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.formSection)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text(orientation.frameAlignedToNorth
                  ? "Heightmap aligned using phone GPS + compass (prefer true north)."
@@ -298,7 +298,7 @@ struct ScanReviewView: View {
             }
             if let heading = orientation.headingDegrees {
                 Text(String(format: "Heading %.0f° (%@)", heading, orientation.headingSource))
-                    .font(LiDirtTypography.caption)
+                    .font(LiDirtTypography.mono)
                     .foregroundStyle(LiDirtColors.textMuted)
             }
             Text(orientation.disclaimer)
@@ -347,10 +347,10 @@ struct ScanReviewView: View {
     private func metricTile(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(LiDirtTypography.caption)
+                .font(LiDirtTypography.sectionLabel)
                 .foregroundStyle(LiDirtColors.textMuted)
             Text(value)
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.mono)
                 .foregroundStyle(LiDirtColors.textPrimary)
         }
         .padding(12)

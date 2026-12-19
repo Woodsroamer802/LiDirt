@@ -42,7 +42,7 @@ struct LoginView: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Email")
-                            .font(LiDirtTypography.caption)
+                            .font(LiDirtTypography.formSection)
                             .foregroundStyle(LiDirtColors.textMuted)
                         TextField("you@company.com", text: $email)
                             .textInputAutocapitalization(.never)
@@ -54,7 +54,7 @@ struct LoginView: View {
                             .foregroundStyle(LiDirtColors.textPrimary)
 
                         Text("Password")
-                            .font(LiDirtTypography.caption)
+                            .font(LiDirtTypography.formSection)
                             .foregroundStyle(LiDirtColors.textMuted)
                         SecureField("••••••••", text: $password)
                             .textContentType(mode == .signUp ? .newPassword : .password)

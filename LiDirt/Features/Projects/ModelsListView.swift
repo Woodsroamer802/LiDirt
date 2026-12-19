@@ -29,7 +29,7 @@ struct ModelsListView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("WORKSPACE")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(LiDirtTypography.sectionLabel)
                         .tracking(1.4)
                         .foregroundStyle(LiDirtColors.textMuted)
                     Text("Review point clouds, contours, and proposed finish grades.")
@@ -113,8 +113,10 @@ struct ModelsListView: View {
                 HStack(spacing: 8) {
                     if let score = row.scan.qualityScore {
                         Text("Score \(score)")
+                            .font(LiDirtTypography.mono)
                     }
                     Text(row.scan.uploadStatus.rawValue)
+                        .font(LiDirtTypography.caption)
                     if row.scan.localPackagePath == nil {
                         Text("Needs package")
                             .foregroundStyle(LiDirtColors.coverageThin)

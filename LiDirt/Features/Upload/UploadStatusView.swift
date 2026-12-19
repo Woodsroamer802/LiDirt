@@ -85,7 +85,7 @@ struct UploadStatusView: View {
                 .foregroundStyle(LiDirtColors.constructionYellow)
             Spacer()
             Text("Attempts \(item.attemptCount)")
-                .font(LiDirtTypography.caption)
+                .font(LiDirtTypography.mono)
                 .foregroundStyle(LiDirtColors.textMuted)
         }
         .padding(14)

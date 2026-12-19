@@ -69,7 +69,7 @@ struct SiteModel3DView: View {
     private var assemblyPickerSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Material assembly")
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.formSection)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text(viewModel.selectedAssembly?.helpText ?? "Pick how this shape is built.")
                 .font(LiDirtTypography.caption)
@@ -97,7 +97,7 @@ struct SiteModel3DView: View {
     private var materialsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Materials calculator")
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.formSection)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text(viewModel.materialsEstimate.assemblyName)
                 .font(LiDirtTypography.caption)
@@ -111,7 +111,7 @@ struct SiteModel3DView: View {
                 ForEach(viewModel.materialsEstimate.lineItems) { item in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.summary)
-                            .font(LiDirtTypography.body)
+                            .font(LiDirtTypography.mono)
                             .foregroundStyle(LiDirtColors.textPrimary)
                         Text(item.detail)
                             .font(LiDirtTypography.caption)
@@ -126,7 +126,7 @@ struct SiteModel3DView: View {
                 }
                 if let avg = viewModel.materialsEstimate.estimatedMaterialCostAvg {
                     Text(String(format: "Est. materials (avg) ≈ $%.0f — yard pickup, excl. haul-off & delivery.", avg))
-                        .font(LiDirtTypography.caption)
+                        .font(LiDirtTypography.mono)
                         .foregroundStyle(LiDirtColors.constructionYellow)
                         .padding(.top, 4)
                 }
@@ -143,7 +143,7 @@ struct SiteModel3DView: View {
     private var presetsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Finished work")
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.formSection)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text("Place a shape to show the customer how the pad / dig will look.")
                 .font(LiDirtTypography.caption)
@@ -178,7 +178,7 @@ struct SiteModel3DView: View {
     private var cutoutEditSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Selected shape")
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.formSection)
                 .foregroundStyle(LiDirtColors.textPrimary)
 
             HStack(spacing: 8) {
@@ -204,7 +204,7 @@ struct SiteModel3DView: View {
     private var flagsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Shape flags")
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.formSection)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text("Map complicated outlines: drop flags at corners, then enter taped feet between opposite flags.")
                 .font(LiDirtTypography.caption)
@@ -296,6 +296,7 @@ struct SiteModel3DView: View {
                 .foregroundStyle(LiDirtColors.textMuted)
             TextField(title, text: text)
                 .keyboardType(.decimalPad)
+                .font(LiDirtTypography.mono)
                 .padding(8)
                 .background(LiDirtColors.gunmetalDeep, in: RoundedRectangle(cornerRadius: 6))
                 .foregroundStyle(LiDirtColors.textPrimary)
