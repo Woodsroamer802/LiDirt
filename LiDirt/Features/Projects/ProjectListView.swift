@@ -323,8 +323,14 @@ struct SettingsView: View {
                         .font(LiDirtTypography.caption)
                     Text(GISDisclaimer.contourMap)
                         .font(LiDirtTypography.caption)
+                    Text(ScanOrientationSnapshot.phoneDisclaimer)
+                        .font(LiDirtTypography.caption)
+                    Text("Field grade estimating. Not a certified survey.")
+                        .font(LiDirtTypography.caption)
+                    Text("Quantities are planning estimates — not a certified takeoff.")
+                        .font(LiDirtTypography.caption)
                 } header: {
-                    LiDirtTypography.sectionHeader("Disclaimer")
+                    LiDirtTypography.sectionHeader("About")
                 }
                 Section {
                     Button("Sign out", role: .destructive) {

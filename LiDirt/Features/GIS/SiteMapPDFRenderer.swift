@@ -266,14 +266,14 @@ enum SiteMapPDFRenderer {
         }
 
         let lines = [
-            "LiDirt contour map — heavy equipment planning aid",
+            "LiDirt contour map",
             "Project: \(model.projectName)",
             "Sheet: \(model.sheet.label)  ·  Contour interval: \(intervalLabel)  ·  \(scaleText)",
             String(
                 format: "Surface: %@  ·  Extent ≈ %.0f × %.0f ft  ·  Method: %@  ·  LiDAR cells: %d  ·  Bias: %.2f m",
                 model.surfaceModeLabel, rf, rd, model.methodLabel, model.lidarCellCount, model.verticalBiasM
             ),
-            "USGS 3DEP foundation + phone LiDAR detail (GPS/compass place). Not a certified survey. \(date)"
+            date
         ]
 
         let paragraph = NSMutableParagraphStyle()

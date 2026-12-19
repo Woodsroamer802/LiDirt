@@ -7,7 +7,6 @@ struct SiteMapView: View {
     @State private var intervalText: String
     @State private var showPrintSheet = false
     @State private var showOptions = false
-    @State private var disclaimerMinimized = false
     var onIntervalChange: ((Double) -> Void)?
     var onSurfaceModeChange: ((ContourSurfaceMode) -> Void)?
     var onJobSiteChange: ((JobSiteBounds?) -> Void)?
@@ -82,13 +81,6 @@ struct SiteMapView: View {
             }
             .onAppear {
                 viewModel.onAppear()
-                disclaimerMinimized = false
-                Task {
-                    try? await Task.sleep(nanoseconds: 5_000_000_000)
-                    withAnimation(.easeInOut(duration: 0.35)) {
-                        disclaimerMinimized = true
-                    }
-                }
             }
             .onDisappear { viewModel.onDisappear() }
     }
@@ -109,9 +101,6 @@ struct SiteMapView: View {
                     compactHeader
                 }
                 Spacer()
-                if !viewModel.isEditingJobSiteCrop {
-                    footer
-                }
             }
             .padding(12)
         }
@@ -317,35 +306,6 @@ struct SiteMapView: View {
             .padding(10)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
         }
-    }
-
-    private var footer: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.25)) {
-                disclaimerMinimized.toggle()
-            }
-        } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(disclaimerMinimized ? "Disclaimer" : "Planning aid — not a survey")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(LiDirtColors.textSecondary)
-                    Spacer()
-                    Image(systemName: disclaimerMinimized ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(LiDirtColors.textMuted)
-                }
-                if !disclaimerMinimized {
-                    Text(GISDisclaimer.contourMap)
-                        .font(.system(size: 10))
-                        .foregroundStyle(LiDirtColors.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(disclaimerMinimized ? 8 : 10)
-            .background(LiDirtColors.gunmetalDeep.opacity(0.92), in: RoundedRectangle(cornerRadius: 10))
-        }
-        .buttonStyle(.plain)
     }
 
     private func applyInterval() {

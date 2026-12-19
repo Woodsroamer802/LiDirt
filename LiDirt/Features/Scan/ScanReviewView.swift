@@ -41,9 +41,6 @@ struct ScanReviewView: View {
                 heightmapSection
                 orientationSection
                 metricsGrid
-                Text(ScanPackageWriter.disclaimer)
-                    .font(LiDirtTypography.caption)
-                    .foregroundStyle(LiDirtColors.textMuted)
                 actions
             }
             .padding(20)
@@ -139,9 +136,6 @@ struct ScanReviewView: View {
                     Text(metrics.label)
                         .font(LiDirtTypography.headline)
                         .foregroundStyle(LiDirtColors.textPrimary)
-                    Text("Averaged LiDAR grade for cut/fill planning")
-                        .font(LiDirtTypography.caption)
-                        .foregroundStyle(LiDirtColors.textSecondary)
                 }
             }
         }
@@ -301,9 +295,6 @@ struct ScanReviewView: View {
                     .font(LiDirtTypography.mono)
                     .foregroundStyle(LiDirtColors.textMuted)
             }
-            Text(orientation.disclaimer)
-                .font(LiDirtTypography.caption)
-                .foregroundStyle(LiDirtColors.textMuted)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
