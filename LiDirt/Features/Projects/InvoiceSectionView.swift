@@ -114,7 +114,7 @@ struct InvoiceSectionView: View {
         .onChange(of: locationText) { _, _ in persistInputs(into: project, pushCloud: false) }
         .onChange(of: workStartDate) { _, _ in persistInputs(into: project, pushCloud: false) }
         .onChange(of: workEndDate) { _, _ in persistInputs(into: project, pushCloud: false) }
-        .sheet(item: $invoiceProject) { invoiceProject in
+        .fullScreenCover(item: $invoiceProject) { invoiceProject in
             FinishedInvoiceView(project: invoiceProject)
                 .environmentObject(environment)
         }
