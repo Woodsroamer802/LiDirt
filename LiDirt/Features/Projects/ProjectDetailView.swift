@@ -278,7 +278,7 @@ struct ProjectDetailView: View {
                                 }
                                 Text(scan.uploadStatus.rawValue)
                                     .font(LiDirtTypography.caption)
-                                Text("\(scan.passCount) passes")
+                                Text(scan.passCount == 1 ? "1 pass" : "\(scan.passCount) passes")
                                     .font(LiDirtTypography.mono)
                             }
                             .foregroundStyle(LiDirtColors.textMuted)

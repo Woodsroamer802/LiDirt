@@ -223,7 +223,7 @@ struct OverviewView: View {
                                     .foregroundStyle(LiDirtColors.textPrimary)
                                 Text(project.address?.isEmpty == false
                                      ? project.address!
-                                     : "\(project.scanSummaries.count) scans · updated \(project.updatedAt.formatted(date: .abbreviated, time: .omitted))")
+                                     : "\(project.scanCountLabel) · updated \(project.updatedAt.formatted(date: .abbreviated, time: .omitted))")
                                     .font(LiDirtTypography.caption)
                                     .foregroundStyle(LiDirtColors.textMuted)
                                     .lineLimit(1)
