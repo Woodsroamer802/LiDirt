@@ -136,9 +136,6 @@ struct ScanReviewView: View {
                     Text(metrics.label)
                         .font(LiDirtTypography.headline)
                         .foregroundStyle(LiDirtColors.textPrimary)
-                    Text("Averaged LiDAR grade for cut/fill planning")
-                        .font(LiDirtTypography.caption)
-                        .foregroundStyle(LiDirtColors.textSecondary)
                 }
             }
         }
