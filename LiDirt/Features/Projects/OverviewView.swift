@@ -4,6 +4,9 @@ import SwiftUI
 struct OverviewView: View {
     @EnvironmentObject private var environment: AppEnvironment
     @State private var showSettings = false
+    @State private var showNewProject = false
+    @State private var setupDraft = ProjectSetupDraft()
+    @State private var openedProjectId: UUID?
 
     private var projects: [Project] {
         environment.projectStore.projects.sorted { $0.updatedAt > $1.updatedAt }
@@ -29,8 +32,8 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
-                quickLinks
                 startScanCTA
+                InvoiceSectionView()
                 metricGrid
                 recentProjects
                 deviceStrip
@@ -80,6 +83,31 @@ struct OverviewView: View {
             SettingsView()
                 .environmentObject(environment)
         }
+        .sheet(isPresented: $showNewProject) {
+            ProjectSetupSheet(
+                draft: $setupDraft,
+                onCancel: {
+                    setupDraft = ProjectSetupDraft()
+                    showNewProject = false
+                },
+                onCreate: { project in
+                    let created = environment.projectStore.createProject(project)
+                    setupDraft = ProjectSetupDraft()
+                    showNewProject = false
+                    openedProjectId = created.id
+                    Task { await environment.pushProject(created) }
+                }
+            )
+            .environmentObject(environment)
+        }
+        .navigationDestination(isPresented: Binding(
+            get: { openedProjectId != nil },
+            set: { if !$0 { openedProjectId = nil } }
+        )) {
+            if let openedProjectId {
+                ProjectDetailView(projectId: openedProjectId)
+            }
+        }
         .task {
             await environment.syncFromCloud()
         }
@@ -109,44 +137,11 @@ struct OverviewView: View {
         }
     }
 
-    private var quickLinks: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-            NavigationLink(value: WorkspaceRoute.projects) {
-                Label("Projects", systemImage: "folder.fill")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-
-            NavigationLink(value: WorkspaceRoute.models) {
-                Label("3D Models", systemImage: "cube.transparent")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-
-            NavigationLink(value: WorkspaceRoute.priceBook) {
-                Label("Price Book", systemImage: "dollarsign.circle")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-
-            NavigationLink(value: WorkspaceRoute.liveMap) {
-                Label("Live map", systemImage: "location.north.line")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
-        }
-    }
-
     private var startScanCTA: some View {
-        NavigationLink(value: WorkspaceRoute.projects) {
+        Button {
+            setupDraft = ProjectSetupDraft()
+            showNewProject = true
+        } label: {
             Label("Start new scan", systemImage: "viewfinder")
                 .frame(maxWidth: .infinity)
         }
@@ -258,7 +253,7 @@ struct OverviewView: View {
             }
 
             if projects.isEmpty {
-                Text("No projects yet. Open Projects to create one, then start a scan.")
+                Text("No projects yet. Tap Start new scan to set up a job and capture.")
                     .font(LiDirtTypography.body)
                     .foregroundStyle(LiDirtColors.textMuted)
                     .padding(16)
@@ -311,6 +306,11 @@ struct OverviewView: View {
                 .font(LiDirtTypography.caption)
                 .foregroundStyle(LiDirtColors.textSecondary)
             Spacer()
+            NavigationLink(value: WorkspaceRoute.liveMap) {
+                Text("Live map")
+                    .font(LiDirtTypography.caption)
+                    .foregroundStyle(LiDirtColors.constructionYellow)
+            }
         }
         .padding(12)
         .background(panelBackground)

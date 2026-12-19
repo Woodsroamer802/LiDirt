@@ -3,8 +3,7 @@ import SwiftUI
 struct ProjectListView: View {
     @EnvironmentObject private var environment: AppEnvironment
     @State private var showNewProject = false
-    @State private var newName = ""
-    @State private var newAddress = ""
+    @State private var setupDraft = ProjectSetupDraft()
     @State private var showSettings = false
     @State private var pendingDeleteProject: Project?
     @State private var showDeleteProjectConfirm = false
@@ -57,7 +56,20 @@ struct ProjectListView: View {
             }
         }
         .sheet(isPresented: $showNewProject) {
-            newProjectSheet
+            ProjectSetupSheet(
+                draft: $setupDraft,
+                onCancel: {
+                    setupDraft = ProjectSetupDraft()
+                    showNewProject = false
+                },
+                onCreate: { project in
+                    let created = environment.projectStore.createProject(project)
+                    setupDraft = ProjectSetupDraft()
+                    showNewProject = false
+                    Task { await environment.pushProject(created) }
+                }
+            )
+            .environmentObject(environment)
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
@@ -211,38 +223,6 @@ struct ProjectListView: View {
         )
     }
 
-    private var newProjectSheet: some View {
-        NavigationStack {
-            Form {
-                TextField("Project name", text: $newName)
-                TextField("Address (optional)", text: $newAddress)
-            }
-            .scrollContentBackground(.hidden)
-            .background(LiDirtColors.gunmetal)
-            .navigationTitle("New project")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showNewProject = false }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
-                        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !name.isEmpty else { return }
-                        let project = environment.projectStore.createProject(
-                            name: name,
-                            address: newAddress.isEmpty ? nil : newAddress
-                        )
-                        newName = ""
-                        newAddress = ""
-                        showNewProject = false
-                        Task { await environment.pushProject(project) }
-                    }
-                    .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-            }
-        }
-        .presentationDetents([.medium])
-    }
 }
 
 struct SettingsView: View {
@@ -250,10 +230,22 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var apiText: String = ""
     @State private var contourIntervalText: String = ""
+    @State private var companyNameText: String = ""
+    @State private var contractorNameText: String = ""
+    @State private var defaultRateText: String = ""
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    TextField("Company name", text: $companyNameText)
+                    TextField("Your name", text: $contractorNameText)
+                    TextField("Default hourly rate", text: $defaultRateText)
+                        .keyboardType(.decimalPad)
+                        .font(LiDirtTypography.mono)
+                } header: {
+                    LiDirtTypography.sectionHeader("Invoice")
+                }
                 Section {
                     Text(SupabaseConfig.projectURL.absoluteString)
                         .font(LiDirtTypography.caption)
@@ -346,6 +338,9 @@ struct SettingsView: View {
                         if let value = Double(cleaned), value > 0 {
                             environment.savePreferredContourIntervalInches(value)
                         }
+                        environment.saveCompanyName(companyNameText.trimmingCharacters(in: .whitespacesAndNewlines))
+                        environment.saveContractorName(contractorNameText.trimmingCharacters(in: .whitespacesAndNewlines))
+                        environment.saveDefaultHourlyRate(ProjectSetupDraft.parseNumber(defaultRateText))
                         dismiss()
                     }
                 }
@@ -353,6 +348,9 @@ struct SettingsView: View {
             .onAppear {
                 apiText = environment.apiBaseURL.absoluteString
                 contourIntervalText = String(format: "%g", environment.preferredContourIntervalInches)
+                companyNameText = environment.companyName
+                contractorNameText = environment.contractorName
+                defaultRateText = environment.defaultHourlyRate.map(InvoiceCalculator.quantity) ?? ""
             }
         }
     }

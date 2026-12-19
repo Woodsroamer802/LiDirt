@@ -175,6 +175,10 @@ struct ProjectDetailView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
+                    if let customer = project.customerName, !customer.isEmpty {
+                        Text(customer)
+                            .foregroundStyle(LiDirtColors.textPrimary)
+                    }
                     if let address = project.address, !address.isEmpty {
                         Text(address)
                             .foregroundStyle(LiDirtColors.textSecondary)
