@@ -2,7 +2,7 @@ import SwiftUI
 
 struct InvoiceSectionView: View {
     @EnvironmentObject private var environment: AppEnvironment
-    @State private var selectedProjectId: UUID?
+    let projectId: UUID
     @State private var customerText = ""
     @State private var locationText = ""
     @State private var workStartDate = Date()
@@ -15,15 +15,8 @@ struct InvoiceSectionView: View {
     @State private var materialQuantityText = "1"
     @State private var invoiceProject: Project?
 
-    private var projects: [Project] {
-        environment.projectStore.projects.sorted { $0.updatedAt > $1.updatedAt }
-    }
-
     private var project: Project? {
-        if let selectedProjectId {
-            return environment.projectStore.project(id: selectedProjectId)
-        }
-        return projects.first
+        environment.projectStore.project(id: projectId)
     }
 
     var body: some View {
@@ -41,26 +34,7 @@ struct InvoiceSectionView: View {
                 Spacer()
             }
 
-            if projects.isEmpty {
-                Text("Create a project from Start new scan, then enter hours, rate, equipment, and materials here.")
-                    .font(LiDirtTypography.body)
-                    .foregroundStyle(LiDirtColors.textMuted)
-            } else if let project {
-                Picker("Project", selection: Binding(
-                    get: { selectedProjectId ?? project.id },
-                    set: { newId in
-                        persistInputs(into: self.project, pushCloud: false)
-                        selectedProjectId = newId
-                        load(environment.projectStore.project(id: newId))
-                    }
-                )) {
-                    ForEach(projects) { item in
-                        Text(item.name).tag(item.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .tint(LiDirtColors.constructionYellow)
-
+            if let project {
                 labeledTextField("Customer name", text: $customerText, decimal: false)
                 labeledTextField("Job location", text: $locationText, decimal: false)
                 DatePicker("Work start", selection: $workStartDate, displayedComponents: .date)
@@ -128,9 +102,6 @@ struct InvoiceSectionView: View {
                 )
         )
         .onAppear {
-            if selectedProjectId == nil {
-                selectedProjectId = projects.first?.id
-            }
             load(project)
         }
         .onDisappear {

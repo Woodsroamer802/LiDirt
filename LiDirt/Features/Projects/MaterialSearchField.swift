@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Price Book material picker with typeahead suggestions and tap-to-finish.
+/// Price Book material picker with search, a dropdown of matches, and tap-to-finish.
 struct MaterialSearchField: View {
     @Binding var query: String
     @Binding var selected: PriceCatalogItem?
@@ -47,36 +47,32 @@ struct MaterialSearchField: View {
                 .buttonStyle(.plain)
             }
 
-            if selected == nil {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(matches.prefix(8))) { item in
-                        Button {
+            Menu {
+                if matches.isEmpty {
+                    Text("No Price Book matches")
+                } else {
+                    ForEach(matches) { item in
+                        Button(item.name) {
                             apply(item)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.name)
-                                    .font(LiDirtTypography.body)
-                                    .foregroundStyle(LiDirtColors.textPrimary)
-                                    .multilineTextAlignment(.leading)
-                                Text("\(item.category) · \(item.lineSummary)")
-                                    .font(LiDirtTypography.caption)
-                                    .foregroundStyle(LiDirtColors.textMuted)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 8)
                         }
-                        .buttonStyle(.plain)
-                    }
-                    if matches.isEmpty {
-                        Text("No Price Book matches")
-                            .font(LiDirtTypography.caption)
-                            .foregroundStyle(LiDirtColors.textMuted)
-                            .padding(.vertical, 8)
                     }
                 }
-                .padding(.horizontal, 10)
+            } label: {
+                HStack {
+                    Text(dropdownTitle)
+                        .font(LiDirtTypography.body)
+                        .foregroundStyle(selected == nil ? LiDirtColors.textMuted : LiDirtColors.textPrimary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(LiDirtColors.constructionYellow)
+                }
+                .padding(10)
                 .background(LiDirtColors.gunmetalDeep, in: RoundedRectangle(cornerRadius: 8))
             }
+            .disabled(matches.isEmpty)
 
             if let selected {
                 Text("\(selected.category) · \(selected.unit.displayName) · avg \(InvoiceCalculator.money(selected.priceAvg))")
@@ -84,6 +80,12 @@ struct MaterialSearchField: View {
                     .foregroundStyle(LiDirtColors.constructionYellow)
             }
         }
+    }
+
+    private var dropdownTitle: String {
+        if let selected { return selected.name }
+        if matches.isEmpty { return "No matching materials" }
+        return "Choose material"
     }
 
     private func apply(_ item: PriceCatalogItem) {

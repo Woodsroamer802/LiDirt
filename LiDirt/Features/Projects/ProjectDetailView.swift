@@ -224,6 +224,13 @@ struct ProjectDetailView: View {
             .listRowBackground(LiDirtColors.gunmetalElevated)
 
             Section {
+                InvoiceSectionView(projectId: project.id)
+                    .environmentObject(environment)
+            }
+            .listRowBackground(LiDirtColors.gunmetal)
+            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+
+            Section {
                 if project.scanSummaries.isEmpty {
                     Text("No scans yet.")
                         .foregroundStyle(LiDirtColors.textSecondary)
