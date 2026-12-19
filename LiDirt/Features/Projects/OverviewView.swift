@@ -20,6 +20,31 @@ struct OverviewView: View {
         return "there"
     }
 
+    private var savedCompanyName: String {
+        environment.companyName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var savedContractorName: String {
+        environment.contractorName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var homeTitle: String {
+        if !savedCompanyName.isEmpty, !savedContractorName.isEmpty {
+            return "\(savedCompanyName), \(savedContractorName)"
+        }
+        return "Good \(dayPart), \(greetingName)."
+    }
+
+    private var totalScans: Int {
+        projects.reduce(0) { $0 + $1.scanSummaries.count }
+    }
+
+    private var packagedModelCount: Int {
+        projects.reduce(0) { partial, project in
+            partial + project.scanSummaries.filter { $0.localPackagePath != nil }.count
+        }
+    }
+
     private var dateEyebrow: String {
         Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())
     }
@@ -114,7 +139,7 @@ struct OverviewView: View {
                 .font(LiDirtTypography.sectionEyebrow)
                 .tracking(1.4)
                 .foregroundStyle(LiDirtColors.textMuted)
-            Text("Good \(dayPart), \(greetingName).")
+            Text(homeTitle)
                 .font(LiDirtTypography.pageTitle)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text("Here’s what’s happening across your job sites.")
@@ -133,39 +158,70 @@ struct OverviewView: View {
     }
 
     private var quickLinks: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
             NavigationLink(value: WorkspaceRoute.projects) {
-                Label("Projects", systemImage: "folder.fill")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                homeCard(
+                    title: "Projects",
+                    subtitle: projects.isEmpty
+                        ? "No projects yet"
+                        : "\(projects.count) \(projects.count == 1 ? "project" : "projects") · \(totalScans == 1 ? "1 scan" : "\(totalScans) scans")",
+                    icon: "folder.fill"
+                )
             }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
+            .buttonStyle(.plain)
 
             NavigationLink(value: WorkspaceRoute.models) {
-                Label("3D Models", systemImage: "cube.transparent")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                homeCard(
+                    title: "3D Models",
+                    subtitle: packagedModelCount == 0
+                        ? "No models yet"
+                        : "\(packagedModelCount) ready",
+                    icon: "cube.transparent"
+                )
             }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
+            .buttonStyle(.plain)
 
             NavigationLink(value: WorkspaceRoute.priceBook) {
-                Label("Price Book", systemImage: "dollarsign.circle")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                homeCard(
+                    title: "Price Book",
+                    subtitle: "\(RegionalPriceCatalog.default.materials.count) OH / PA / WV items",
+                    icon: "dollarsign.circle"
+                )
             }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
+            .buttonStyle(.plain)
 
             NavigationLink(value: WorkspaceRoute.liveMap) {
-                Label("Live map", systemImage: "location.north.line")
-                    .font(LiDirtTypography.caption)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                homeCard(
+                    title: "Live map",
+                    subtitle: DeviceCapability.canStartScan ? "GPS and street map" : "Street map only",
+                    icon: "location.north.line"
+                )
             }
-            .buttonStyle(LiDirtSecondaryButtonStyle())
+            .buttonStyle(.plain)
         }
+    }
+
+    private func homeCard(title: String, subtitle: String, icon: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(LiDirtColors.constructionYellow)
+                .frame(width: 28, height: 28)
+                .background(LiDirtColors.gunmetalDeep, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            Text(title)
+                .font(LiDirtTypography.headline)
+                .foregroundStyle(LiDirtColors.textPrimary)
+            Text(subtitle)
+                .font(LiDirtTypography.caption)
+                .foregroundStyle(LiDirtColors.textMuted)
+                .lineLimit(2)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(LiDirtColors.cardSurface)
+        )
     }
 
     private var startScanCTA: some View {

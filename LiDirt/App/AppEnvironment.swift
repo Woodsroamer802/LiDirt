@@ -15,6 +15,7 @@ final class AppEnvironment: ObservableObject {
     @Published var companyName: String
     @Published var contractorName: String
     @Published var defaultHourlyRate: Double?
+    @Published var hasAcknowledgedDisclaimers: Bool
 
     let projectStore: ProjectStore
     let authService: AuthService
@@ -30,6 +31,7 @@ final class AppEnvironment: ObservableObject {
     private static let companyNameKey = "companyName"
     private static let contractorNameKey = "contractorName"
     private static let defaultHourlyRateKey = "defaultHourlyRate"
+    private static let acknowledgedDisclaimersKey = "hasAcknowledgedDisclaimers"
 
     init(
         apiBaseURL: URL = SupabaseConfig.projectURL,
@@ -69,6 +71,7 @@ final class AppEnvironment: ObservableObject {
         }
         self.companyName = defaults.string(forKey: Self.companyNameKey) ?? ""
         self.contractorName = defaults.string(forKey: Self.contractorNameKey) ?? ""
+        self.hasAcknowledgedDisclaimers = defaults.bool(forKey: Self.acknowledgedDisclaimersKey)
         if defaults.object(forKey: Self.defaultHourlyRateKey) != nil {
             let stored = defaults.double(forKey: Self.defaultHourlyRateKey)
             self.defaultHourlyRate = stored > 0 ? stored : nil
@@ -119,6 +122,11 @@ final class AppEnvironment: ObservableObject {
     func saveContractorName(_ name: String) {
         contractorName = name
         defaults.set(name, forKey: Self.contractorNameKey)
+    }
+
+    func acknowledgeDisclaimers() {
+        hasAcknowledgedDisclaimers = true
+        defaults.set(true, forKey: Self.acknowledgedDisclaimersKey)
     }
 
     func saveDefaultHourlyRate(_ rate: Double?) {

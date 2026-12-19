@@ -7,6 +7,8 @@ enum LiDirtColors {
     /// Elevated panels / sidebar / cards — Make `#20282b`.
     static let gunmetalElevated = Color(red: 0.125, green: 0.157, blue: 0.169) // #20282b
     static let gunmetalDeep = Color(red: 0.082, green: 0.106, blue: 0.114) // ~#151b1d
+    /// Solid home-grid card fill — `#1C1E22` (requested as `#1CE22`).
+    static let cardSurface = Color(red: 0.110, green: 0.118, blue: 0.133)
 
     /// Primary actions, borders, accents — construction yellow `#f5c518`.
     static let constructionYellow = Color(red: 0.961, green: 0.773, blue: 0.094)

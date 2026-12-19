@@ -37,10 +37,6 @@ struct UnsupportedDeviceView: View {
                 .padding(16)
                 .background(LiDirtColors.gunmetalElevated, in: RoundedRectangle(cornerRadius: 12))
 
-                Text("Field grade estimating. Not a certified survey.")
-                    .font(LiDirtTypography.caption)
-                    .foregroundStyle(LiDirtColors.textMuted)
-
                 if let onViewProjects {
                     Button("View projects (read-only)", action: onViewProjects)
                         .buttonStyle(LiDirtSecondaryButtonStyle())

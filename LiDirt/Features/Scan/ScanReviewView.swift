@@ -41,9 +41,6 @@ struct ScanReviewView: View {
                 heightmapSection
                 orientationSection
                 metricsGrid
-                Text(ScanPackageWriter.disclaimer)
-                    .font(LiDirtTypography.caption)
-                    .foregroundStyle(LiDirtColors.textMuted)
                 actions
             }
             .padding(20)
@@ -301,9 +298,6 @@ struct ScanReviewView: View {
                     .font(LiDirtTypography.mono)
                     .foregroundStyle(LiDirtColors.textMuted)
             }
-            Text(orientation.disclaimer)
-                .font(LiDirtTypography.caption)
-                .foregroundStyle(LiDirtColors.textMuted)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

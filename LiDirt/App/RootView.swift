@@ -15,6 +15,8 @@ struct RootView: View {
                 }
             } else if environment.authToken == nil {
                 LoginView(onAuthenticated: {})
+            } else if !environment.hasAcknowledgedDisclaimers {
+                OnboardingAcknowledgmentView()
             } else {
                 MainTabView()
             }
