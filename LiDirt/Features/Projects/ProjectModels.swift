@@ -44,6 +44,10 @@ struct Project: Identifiable, Codable, Hashable, Sendable {
     var equipmentCost: Double?
     var materials: [InvoiceMaterialLine]
 
+    var scanCountLabel: String {
+        scanSummaries.count == 1 ? "1 scan" : "\(scanSummaries.count) scans"
+    }
+
     init(
         id: UUID = UUID(),
         name: String,

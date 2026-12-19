@@ -127,7 +127,7 @@ struct ProjectListView: View {
                         .foregroundStyle(LiDirtColors.textMuted)
                         .lineLimit(1)
                 }
-                Text("\(project.scanSummaries.count) scans · updated \(project.updatedAt.formatted(date: .abbreviated, time: .omitted))")
+                Text("\(project.scanCountLabel) · updated \(project.updatedAt.formatted(date: .abbreviated, time: .omitted))")
                     .font(LiDirtTypography.caption)
                     .foregroundStyle(LiDirtColors.textSecondary)
             }
