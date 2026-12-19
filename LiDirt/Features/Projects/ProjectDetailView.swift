@@ -219,7 +219,7 @@ struct ProjectDetailView: View {
             }
             .listRowBackground(LiDirtColors.gunmetalElevated)
 
-            Section("Scans") {
+            Section {
                 if project.scanSummaries.isEmpty {
                     Text("No scans yet.")
                         .foregroundStyle(LiDirtColors.textSecondary)
@@ -235,11 +235,13 @@ struct ProjectDetailView: View {
                             HStack {
                                 if let score = scan.qualityScore {
                                     Text("Score \(score)")
+                                        .font(LiDirtTypography.mono)
                                 }
                                 Text(scan.uploadStatus.rawValue)
+                                    .font(LiDirtTypography.caption)
                                 Text("\(scan.passCount) passes")
+                                    .font(LiDirtTypography.mono)
                             }
-                            .font(LiDirtTypography.caption)
                             .foregroundStyle(LiDirtColors.textMuted)
                             Text(scan.localPackagePath == nil
                                  ? "Tap to open (needs saved package)"
@@ -258,6 +260,8 @@ struct ProjectDetailView: View {
                         }
                     }
                 }
+            } header: {
+                LiDirtTypography.sectionHeader("Scans")
             }
         }
         .scrollContentBackground(.hidden)

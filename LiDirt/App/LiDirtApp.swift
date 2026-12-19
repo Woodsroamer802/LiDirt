@@ -6,6 +6,9 @@ struct LiDirtApp: App {
         WindowGroup {
             AppBootstrapView()
                 .preferredColorScheme(.dark)
+                .onAppear {
+                    LiDirtTypography.applyNavigationAppearance()
+                }
         }
     }
 }

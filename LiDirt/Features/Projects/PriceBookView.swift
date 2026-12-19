@@ -25,7 +25,7 @@ struct PriceBookView: View {
     private func categoryBlock(_ category: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(category)
-                .font(LiDirtTypography.headline)
+                .font(LiDirtTypography.formSection)
                 .foregroundStyle(LiDirtColors.constructionYellow)
 
             ForEach(catalog.materials(in: category)) { item in
@@ -40,7 +40,7 @@ struct PriceBookView: View {
                 .font(LiDirtTypography.body)
                 .foregroundStyle(LiDirtColors.textPrimary)
             Text(item.lineSummary)
-                .font(LiDirtTypography.caption)
+                .font(LiDirtTypography.mono)
                 .foregroundStyle(LiDirtColors.textMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

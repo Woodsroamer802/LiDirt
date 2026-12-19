@@ -376,7 +376,7 @@ private struct JobSiteOptionsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Layers") {
+                Section {
                     Button {
                         dismiss()
                         viewModel.openContourMapViewer()
@@ -415,6 +415,8 @@ private struct JobSiteOptionsSheet: View {
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
                     Toggle("Job Site rectangle", isOn: $viewModel.showJobSiteOverlay)
+                } header: {
+                    LiDirtTypography.sectionHeader("Layers")
                 }
 
                 Section {
@@ -495,7 +497,7 @@ private struct JobSiteOptionsSheet: View {
                     Button("Clear Job Site", role: .destructive) { viewModel.clearJobSite() }
                         .disabled(viewModel.jobSite == nil)
                 } header: {
-                    Text("Scan area outline")
+                    LiDirtTypography.sectionHeader("Scan area outline")
                 }
 
                 Section {
@@ -524,10 +526,10 @@ private struct JobSiteOptionsSheet: View {
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
                 } header: {
-                    Text("Offline Contour map by address")
+                    LiDirtTypography.sectionHeader("Offline Contour map by address")
                 }
 
-                Section("Offline map") {
+                Section {
                     Button(viewModel.hasOfflinePackage ? "Update offline snapshot" : "Save offline snapshot") {
                         viewModel.saveJobSiteOffline()
                     }
@@ -544,9 +546,11 @@ private struct JobSiteOptionsSheet: View {
                                 .foregroundStyle(LiDirtColors.textMuted)
                         }
                     }
+                } header: {
+                    LiDirtTypography.sectionHeader("Offline map")
                 }
 
-                Section("Ground detail") {
+                Section {
                     Picker("Surface", selection: Binding(
                         get: { viewModel.contourSurfaceMode },
                         set: { viewModel.setContourSurfaceMode($0) }
@@ -559,14 +563,19 @@ private struct JobSiteOptionsSheet: View {
                     Text(viewModel.contourSurfaceMode.shortHelp)
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
+                } header: {
+                    LiDirtTypography.sectionHeader("Ground detail")
                 }
 
-                Section("Contour interval") {
+                Section {
                     HStack {
                         TextField("Inches", text: $intervalText)
                             .keyboardType(.decimalPad)
+                            .font(LiDirtTypography.mono)
                         Button("Apply", action: onApplyInterval)
                     }
+                } header: {
+                    LiDirtTypography.sectionHeader("Contour interval")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -605,7 +614,7 @@ private struct PrintMapSheet: View {
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textSecondary)
                 }
-                Section("Sheet size") {
+                Section {
                     ForEach(PrintSheetSize.allCases) { sheet in
                         Button {
                             dismiss()
@@ -617,6 +626,8 @@ private struct PrintMapSheet: View {
                                 .foregroundStyle(LiDirtColors.constructionYellow)
                         }
                     }
+                } header: {
+                    LiDirtTypography.sectionHeader("Sheet size")
                 }
             }
             .scrollContentBackground(.hidden)

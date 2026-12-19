@@ -83,7 +83,7 @@ struct ProjectListView: View {
     private var pageHeading: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("WORKSPACE")
-                .font(.system(size: 10, weight: .bold))
+                .font(LiDirtTypography.sectionLabel)
                 .tracking(1.4)
                 .foregroundStyle(LiDirtColors.textMuted)
             Text("Manage every site from first scan through final invoice.")
@@ -254,7 +254,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Supabase") {
+                Section {
                     Text(SupabaseConfig.projectURL.absoluteString)
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textSecondary)
@@ -274,8 +274,10 @@ struct SettingsView: View {
                     TextField("Legacy API base (optional)", text: $apiText)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                } header: {
+                    LiDirtTypography.sectionHeader("Supabase")
                 }
-                Section("Scan HUD") {
+                Section {
                     Toggle("Show GPS box on scan", isOn: $environment.showScanGPSBanner)
                         .onChange(of: environment.showScanGPSBanner) { _, show in
                             environment.saveShowScanGPSBanner(show)
@@ -283,17 +285,22 @@ struct SettingsView: View {
                     Text("Off by default. When hidden, tap the location button on the scan screen for GPS / north details.")
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
+                } header: {
+                    LiDirtTypography.sectionHeader("Scan HUD")
                 }
-                Section("Units") {
+                Section {
                     Picker("Units", selection: $environment.preferredUnits) {
                         ForEach(UnitsPreference.allCases) { unit in
                             Text(unit.label).tag(unit)
                         }
                     }
+                } header: {
+                    LiDirtTypography.sectionHeader("Units")
                 }
-                Section("Contours") {
+                Section {
                     TextField("Interval (inches)", text: $contourIntervalText)
                         .keyboardType(.decimalPad)
+                        .font(LiDirtTypography.mono)
                     Text("Used on scan review and the Contour map. Default 0.125 in (1/8 in).")
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
@@ -308,12 +315,16 @@ struct SettingsView: View {
                     Text(environment.contourSurfaceMode.shortHelp)
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
+                } header: {
+                    LiDirtTypography.sectionHeader("Contours")
                 }
-                Section("Disclaimer") {
+                Section {
                     Text(ScanPackageWriter.disclaimer)
                         .font(LiDirtTypography.caption)
                     Text(GISDisclaimer.contourMap)
                         .font(LiDirtTypography.caption)
+                } header: {
+                    LiDirtTypography.sectionHeader("Disclaimer")
                 }
                 Section {
                     Button("Sign out", role: .destructive) {
