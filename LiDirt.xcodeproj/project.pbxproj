@@ -91,6 +91,7 @@
 		E61A11B01C01D01E01F05004 /* ProjectSetupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05004 /* ProjectSetupSheet.swift */; };
 		E61A11B01C01D01E01F05005 /* InvoiceSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05005 /* InvoiceSectionView.swift */; };
 		E61A11B01C01D01E01F05006 /* InvoiceCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05006 /* InvoiceCalculatorTests.swift */; };
+		E61A11B01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61A11F01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -182,6 +183,7 @@
 		E61A11F01C01D01E01F05004 /* ProjectSetupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectSetupSheet.swift; sourceTree = "<group>"; };
 		E61A11F01C01D01E01F05005 /* InvoiceSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceSectionView.swift; sourceTree = "<group>"; };
 		E61A11F01C01D01E01F05006 /* InvoiceCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceCalculatorTests.swift; sourceTree = "<group>"; };
+		E61A11F01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingAcknowledgmentView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -320,6 +322,7 @@
 				5DABCE14F4C94C2FBA160F17,
 				D12CEFD86B9547B2A75B750C,
 				EDE925D28CD74C22B4461711,
+				E61A11F01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -532,6 +535,7 @@
 				BD7D4970A52445A2A4540405 /* AppEnvironment.swift in Sources */,
 				AB479C02F3CF48698F8B9126 /* LiDirtApp.swift in Sources */,
 				F88B224529224D6AAEBFDE00 /* RootView.swift in Sources */,
+				E61A11B01C01D01E01F05007 /* OnboardingAcknowledgmentView.swift in Sources */,
 				9A1E49096B734EAAA8044A87 /* Colors.swift in Sources */,
 				965D95E3EA4E45D284AC4A3E /* Typography.swift in Sources */,
 				C7E41A92B0D54F1A9E6C2F88 /* BrandMark.swift in Sources */,

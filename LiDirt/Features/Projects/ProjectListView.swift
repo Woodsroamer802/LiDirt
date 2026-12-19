@@ -311,14 +311,6 @@ struct SettingsView: View {
                     LiDirtTypography.sectionHeader("Contours")
                 }
                 Section {
-                    Text(ScanPackageWriter.disclaimer)
-                        .font(LiDirtTypography.caption)
-                    Text(GISDisclaimer.contourMap)
-                        .font(LiDirtTypography.caption)
-                } header: {
-                    LiDirtTypography.sectionHeader("Disclaimer")
-                }
-                Section {
                     Button("Sign out", role: .destructive) {
                         Task {
                             await environment.signOut()
