@@ -100,7 +100,7 @@ struct OverviewView: View {
             set: { if !$0 { openedProjectId = nil } }
         )) {
             if let openedProjectId {
-                ProjectDetailView(projectId: openedProjectId)
+                ProjectDetailView(projectId: openedProjectId, selectJobSiteIfNeeded: true)
             }
         }
         .task {

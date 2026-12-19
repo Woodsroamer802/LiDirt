@@ -3,6 +3,7 @@ import SwiftUI
 struct ProjectDetailView: View {
     @EnvironmentObject private var environment: AppEnvironment
     let projectId: UUID
+    var selectJobSiteIfNeeded: Bool = false
 
     @State private var showScan = false
     @State private var showUnsupported = false
@@ -19,6 +20,7 @@ struct ProjectDetailView: View {
     @State private var isSavingPackage = false
     @State private var packageHint: String?
     @State private var showInvoice = false
+    @State private var didPromptJobSiteSelection = false
 
     private var project: Project? {
         environment.projectStore.project(id: projectId)
@@ -36,6 +38,13 @@ struct ProjectDetailView: View {
         .background(LiDirtColors.gunmetal.ignoresSafeArea())
         .navigationTitle(project?.name ?? "Project")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            guard selectJobSiteIfNeeded, !didPromptJobSiteSelection else { return }
+            didPromptJobSiteSelection = true
+            if let project, project.jobSite?.isValid != true {
+                openContourMap(for: project)
+            }
+        }
         .fullScreenCover(isPresented: $showSiteMap) {
             NavigationStack {
                 SiteMapView(
@@ -218,7 +227,7 @@ struct ProjectDetailView: View {
                     }
                     .buttonStyle(LiDirtSecondaryButtonStyle())
 
-                    Text("After a scan, Job Site opens the Contour surface. Use Overview → Live map for Apple Maps / GPS.")
+                    Text("Job Site is chosen once, then Contour map opens as a still map. Use Overview → Live map for Apple Maps / GPS.")
                         .font(LiDirtTypography.caption)
                         .foregroundStyle(LiDirtColors.textMuted)
 
